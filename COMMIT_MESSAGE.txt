@@ -1,0 +1,13 @@
+feat: add root-level project configuration and Docker setup
+
+- Add root package.json with scripts to run frontend and backend concurrently
+- Update backend package.json with dev script for nodemon
+- Add Docker Compose configuration for production and development
+- Add Dockerfiles for backend (production and development)
+- Add root-level .gitignore file
+- Add comprehensive README.md with setup instructions and Docker guide
+- Configure project structure for monorepo setup (backend/ and campus_fb/)
+
+This enables running the full stack with `npm run dev` from root directory
+and provides Docker support for containerized deployment.
+

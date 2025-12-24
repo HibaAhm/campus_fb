@@ -1,290 +1,214 @@
-# Campus Social Media Platform - Frontend
+# Campus Social Media Platform
 
-A modern, responsive social media platform built for campus communities using React.js, Tailwind CSS, and real-time features. Features dark/light mode, Docker support, and comprehensive mock data for development.
+A full-stack social media platform for campus communities built with React (Vite) and Node.js (Express + TypeScript).
 
-## Features
+## Project Structure
 
-- 🔐 **Authentication**: Secure login/register with JWT token management
-- 📱 **Responsive Design**: Mobile-first approach with Tailwind CSS
-- 🌓 **Dark/Light Mode**: Toggle between themes with persistent preference
-- 📝 **Posts**: Create, edit, delete posts with image/video support
-- ❤️ **Interactions**: Like and comment on posts
-- 👥 **Groups**: Create and join groups, share group-specific content
-- 🔔 **Real-time Notifications**: Socket.io integration for instant notifications
-- 👤 **Profiles**: User profiles with posts, liked content, and comments
-- 🎨 **Modern UI**: Clean, accessible interface with smooth animations
-- 🐳 **Docker Support**: Containerized deployment ready
-- 🎭 **Mock Data**: Full mock data support for development without backend
+```
+campus_social_media/
+├── backend/          # Express.js backend API (TypeScript)
+├── campus_fb/       # React frontend (Vite)
+└── package.json     # Root package.json for running both servers
+```
 
-## Tech Stack
-
-- **React 18** - UI library
-- **Vite** - Build tool and dev server
-- **React Router DOM** - Client-side routing
-- **Tailwind CSS** - Utility-first CSS framework with dark mode
-- **Zustand** - Lightweight state management
-- **Axios** - HTTP client for API calls
-- **Socket.io Client** - Real-time communication
-- **React Icons** - Icon library
-- **date-fns** - Date formatting utilities
-
-## Getting Started
-
-### Prerequisites
+## Prerequisites
 
 - Node.js (v16 or higher)
+- MongoDB (running locally or connection string)
 - npm or yarn
-- Docker (optional, for containerized deployment)
 
-### Installation
+## Quick Start
 
-1. Install dependencies:
+### 1. Install Dependencies
+
+Install root dependencies and all sub-project dependencies:
+
 ```bash
+npm run install:all
+```
+
+Or install them separately:
+
+```bash
+# Root dependencies
 npm install
+
+# Backend dependencies
+cd backend && npm install && cd ..
+
+# Frontend dependencies
+cd campus_fb && npm install && cd ..
 ```
 
-2. Create a `.env` file in the root directory (optional):
+### 2. Set Up Backend Environment Variables
+
+Create a `.env` file in the `backend/` directory:
+
+```bash
+cd backend
+```
+
+Create `.env` file with the following content:
+
 ```env
-VITE_API_URL=http://localhost:5000/api
-VITE_SOCKET_URL=http://localhost:5000
-VITE_USE_MOCK_DATA=true
+NODE_ENV=development
+PORT=5000
+FRONTEND_URL=http://localhost:3000
+MONGODB_URI=mongodb://localhost:27017/campus_social
+JWT_SECRET=your_secret_key_here_change_in_production
+JWT_EXPIRE=7d
 ```
 
-3. Start the development server:
+**Note:** Make sure MongoDB is running on your system. If MongoDB is running on a different port or remotely, update `MONGODB_URI` accordingly.
+
+### 3. Start MongoDB
+
+Make sure MongoDB is running:
+
+**Windows:**
+```bash
+# If MongoDB is installed as a service, it should start automatically
+# Or start it manually:
+mongod
+```
+
+**macOS (with Homebrew):**
+```bash
+brew services start mongodb-community
+```
+
+**Linux:**
+```bash
+sudo systemctl start mongod
+```
+
+### 4. Run Development Servers
+
+From the root directory, run both frontend and backend:
+
 ```bash
 npm run dev
 ```
 
-The application will be available at `http://localhost:3000`
+This will start:
+- **Frontend**: http://localhost:3000 (Vite dev server)
+- **Backend**: http://localhost:5000 (Express API)
 
-### Docker Deployment
+## Docker Setup (Alternative)
 
-#### Quick Start with Docker Compose
+If you prefer to use Docker, you can run the entire stack with Docker Compose:
 
+### Prerequisites for Docker
+- Docker Desktop (or Docker Engine + Docker Compose)
+- No need to install Node.js or MongoDB locally
+
+### Quick Start with Docker
+
+**Development mode (with hot reload):**
 ```bash
-# Build and start the container
+# Start MongoDB and Backend in development mode
+docker-compose -f docker-compose.dev.yml up
+
+# In another terminal, start frontend locally (or add it to docker-compose.dev.yml)
+cd campus_fb && npm run dev
+```
+
+**Production mode (all services):**
+```bash
+# Build and start all services (MongoDB, Backend, Frontend)
+docker-compose up --build
+
+# Or run in detached mode
 docker-compose up -d
-
-# View logs
-docker-compose logs -f
-
-# Stop the container
-docker-compose down
 ```
 
-The application will be available at: **http://localhost:3000**
+**Stop services:**
+```bash
+docker-compose down
 
-#### Manual Docker Build
+# Remove volumes (clears MongoDB data)
+docker-compose down -v
+```
+
+### Docker Services
+
+- **MongoDB**: Runs on port `27017`
+- **Backend API**: Runs on port `5000`
+- **Frontend**: Runs on port `3000` (mapped to container port 80)
+
+### Environment Variables for Docker
+
+You can set environment variables in `docker-compose.yml` or use a `.env` file. For production, make sure to set a strong `JWT_SECRET`:
 
 ```bash
-# Build the image
-docker build -t campus-social-media .
-
-# Run the container
-docker run -p 3000:80 campus-social-media
+# Set JWT_SECRET before starting
+export JWT_SECRET=your_strong_secret_key_here
+docker-compose up
 ```
 
-See `DOCKER.md` for detailed Docker instructions.
+## Available Scripts
 
-### Build for Production
+### Root Level
+
+- `npm run dev` - Start both frontend and backend concurrently
+- `npm run dev:frontend` - Start only the frontend
+- `npm run dev:backend` - Start only the backend
+- `npm run build` - Build both frontend and backend
+- `npm run install:all` - Install all dependencies
+
+### Backend (`backend/`)
+
+- `npm run dev` - Start backend with nodemon (watches for changes)
+- `npm run build` - Compile TypeScript to JavaScript
+- `npm start` - Start backend from compiled JavaScript
+
+### Frontend (`campus_fb/`)
+
+- `npm run dev` - Start Vite dev server
+- `npm run build` - Build for production
+- `npm run preview` - Preview production build
+
+## Troubleshooting
+
+### Backend won't start
+
+1. **MongoDB Connection Error**: Make sure MongoDB is running
+   ```bash
+   # Check if MongoDB is running
+   mongosh
+   ```
+
+2. **Port Already in Use**: Change the PORT in `backend/.env` if port 5000 is taken
+
+3. **Missing .env file**: Create `backend/.env` with the required environment variables
+
+### Frontend won't start
+
+1. **Port Already in Use**: Vite will automatically use the next available port (3001, 3002, etc.)
+
+2. **Dependencies Missing**: Run `npm install` in the `campus_fb/` directory
+
+### Both servers won't start
+
+1. Make sure all dependencies are installed: `npm run install:all`
+2. Check that MongoDB is running
+3. Verify `.env` file exists in `backend/` directory
+
+## Development
+
+- Frontend runs on: http://localhost:3000
+- Backend API runs on: http://localhost:5000
+- API endpoints are proxied from frontend (`/api/*` → `http://localhost:5000/api/*`)
+
+## Production Build
 
 ```bash
 npm run build
 ```
 
-The production build will be in the `dist` directory.
-
-## Dark/Light Mode
-
-The app includes a built-in theme toggle:
-- Click the moon/sun icon in the navbar to switch themes
-- Theme preference is saved and persists across sessions
-- All components support both light and dark modes
-
-## Mock Data
-
-The application includes comprehensive mock data for testing without a backend:
-
-### Test Credentials
-- **Email:** `john.doe@university.edu` | **Password:** `password123`
-- **Email:** `jane.smith@university.edu` | **Password:** `password123`
-- **Email:** `alex.johnson@university.edu` | **Password:** `password123`
-
-### Mock Features
-- ✅ 5 sample posts with comments
-- ✅ 6 sample groups
-- ✅ 5 sample notifications
-- ✅ User profiles with followers/following
-- ✅ All CRUD operations work with mock data
-
-See `MOCK_DATA_GUIDE.md` for more details.
-
-## Project Structure
-
-```
-src/
-├── components/          # Reusable UI components
-│   ├── Layout/         # Layout components (Navbar, Sidebar, etc.)
-│   └── Post/           # Post-related components
-├── pages/              # Page components
-│   ├── Landing.jsx
-│   ├── Login.jsx
-│   ├── Register.jsx
-│   ├── Dashboard.jsx
-│   ├── Profile.jsx
-│   ├── Groups.jsx
-│   ├── GroupDetail.jsx
-│   ├── Notifications.jsx
-│   └── Settings.jsx
-├── store/              # Zustand state stores
-│   ├── authStore.js
-│   ├── postsStore.js
-│   ├── groupsStore.js
-│   ├── notificationsStore.js
-│   └── themeStore.js   # Dark/light mode store
-├── utils/              # Utility functions
-│   ├── api.js          # API client and endpoints
-│   └── mockData.js     # Mock data for development
-├── App.jsx             # Main app component with routing
-├── main.jsx            # Entry point
-└── index.css           # Global styles and Tailwind imports
-```
-
-## API Integration
-
-The frontend expects a RESTful API with the following endpoints (see `SETUP.md` for details):
-
-### Authentication
-- `POST /api/auth/login` - User login
-- `POST /api/auth/register` - User registration
-- `POST /api/auth/logout` - User logout
-- `GET /api/auth/me` - Get current user
-
-### Posts
-- `GET /api/posts/feed` - Get feed posts
-- `GET /api/posts/:id` - Get single post
-- `POST /api/posts` - Create post
-- `PUT /api/posts/:id` - Update post
-- `DELETE /api/posts/:id` - Delete post
-- `POST /api/posts/:id/like` - Like post
-- `DELETE /api/posts/:id/like` - Unlike post
-- `POST /api/posts/:id/comments` - Add comment
-- `DELETE /api/posts/:id/comments/:commentId` - Delete comment
-
-### Users
-- `GET /api/users/:id` - Get user profile
-- `PUT /api/users/:id` - Update user profile
-- `POST /api/users/:id/avatar` - Upload avatar
-
-### Groups
-- `GET /api/groups` - Get all groups
-- `GET /api/groups/:id` - Get group details
-- `POST /api/groups` - Create group
-- `POST /api/groups/:id/join` - Join group
-- `DELETE /api/groups/:id/leave` - Leave group
-
-### Notifications
-- `GET /api/notifications` - Get notifications
-- `PUT /api/notifications/:id/read` - Mark as read
-- `PUT /api/notifications/read-all` - Mark all as read
-- `DELETE /api/notifications/:id` - Delete notification
-
-## Features in Detail
-
-### Authentication Flow
-- Login/Register pages with form validation
-- JWT token stored in localStorage
-- Protected routes for authenticated users
-- Automatic token refresh and error handling
-- Mock data support for testing
-
-### Dashboard/Feed
-- Recent and trending posts toggle
-- Create post with text and media
-- Infinite scroll (load more button)
-- Real-time updates
-- Three-column layout (Sidebar, Feed, Trends)
-
-### Profile Page
-- User information and bio
-- Tabbed view: Posts, Liked Posts, Comments
-- Edit profile modal
-- Profile picture upload
-
-### Groups
-- Group discovery page
-- Create groups (public/private)
-- Join/leave groups
-- Group-specific posts
-
-### Notifications
-- Real-time notifications via Socket.io
-- Notification bell with unread count
-- Mark as read/delete options
-- Notification dropdown in navbar
-
-### Dark/Light Mode
-- Toggle button in navbar
-- Persistent theme preference
-- Smooth transitions
-- All components support both themes
-
-### Responsive Design
-- Mobile-first approach
-- Hamburger menu for mobile
-- Optimized for tablets and desktops
-- Touch-friendly interactions
-
-## Customization
-
-### Colors
-Edit `tailwind.config.js` to customize the color scheme:
-```js
-colors: {
-  primary: {
-    // Your school colors
-  }
-}
-```
-
-### Fonts
-The project uses Inter font by default. You can change it in `tailwind.config.js` and `index.html`.
-
-## Environment Variables
-
-- `VITE_API_URL` - Backend API URL (default: http://localhost:5000/api)
-- `VITE_SOCKET_URL` - Socket.io server URL (default: http://localhost:5000)
-- `VITE_USE_MOCK_DATA` - Force mock data mode (default: auto-detect)
-
-## Development Notes
-
-- The app uses optimistic updates for better UX (likes, comments)
-- Error handling is implemented throughout with user-friendly messages
-- Loading states use skeleton loaders for better perceived performance
-- All forms include client-side validation
-- The app is fully responsive and accessible
-- Dark mode is fully implemented across all components
-- Mock data automatically activates when backend is unavailable
-
-## Docker
-
-See `DOCKER.md` for complete Docker setup and deployment instructions.
-
-## Troubleshooting
-
-See `TROUBLESHOOTING.md` for common issues and solutions.
-
-## Future Enhancements
-
-- Infinite scroll for feed
-- Image gallery for multiple images
-- Real-time chat for groups
-- AI moderation indicators
-- Search functionality
-- User following/followers
-- Post sharing
-- Advanced filtering
+This will build both frontend and backend for production deployment.
 
 ## License
 
-This project is for educational purposes.
+ISC
+

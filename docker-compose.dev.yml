@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: campus-social-media-mongodb-dev
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data_dev:/data/db
+    networks:
+      - campus-network-dev
+    environment:
+      - MONGO_INITDB_DATABASE=campus_social
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: campus-social-media-backend-dev
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=development
+      - PORT=5000
+      - FRONTEND_URL=http://localhost:3000
+      - MONGODB_URI=mongodb://mongodb:27017/campus_social
+      - JWT_SECRET=dev_secret_key_change_in_production
+      - JWT_EXPIRE=7d
+    depends_on:
+      - mongodb
+    networks:
+      - campus-network-dev
+    volumes:
+      - ./backend/dist:/app/dist
+      - ./backend:/app
+    command: npm run dev
+
+volumes:
+  mongodb_data_dev:
+    driver: local
+
+networks:
+  campus-network-dev:
+    driver: bridge
+

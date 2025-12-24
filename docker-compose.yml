@@ -1,24 +1,64 @@
 version: '3.8'
 
 services:
+  mongodb:
+    image: mongo:7
+    container_name: campus-social-media-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - campus-network
+    environment:
+      - MONGO_INITDB_DATABASE=campus_social
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: campus-social-media-backend
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - FRONTEND_URL=http://localhost:3000
+      - MONGODB_URI=mongodb://mongodb:27017/campus_social
+      - JWT_SECRET=${JWT_SECRET:-change_this_secret_in_production}
+      - JWT_EXPIRE=7d
+    depends_on:
+      - mongodb
+    networks:
+      - campus-network
+    volumes:
+      - ./backend/dist:/app/dist
+      - ./backend/.env:/app/.env
+
   frontend:
     build:
-      context: .
+      context: ./campus_fb
       dockerfile: Dockerfile
-    ports:
-      - "3000:80"
     container_name: campus-social-media-frontend
     restart: unless-stopped
+    ports:
+      - "3000:80"
     environment:
       - VITE_API_URL=http://localhost:5000/api
       - VITE_SOCKET_URL=http://localhost:5000
-      - VITE_USE_MOCK_DATA=true
+      - VITE_USE_MOCK_DATA=false
+    depends_on:
+      - backend
     networks:
       - campus-network
+
+volumes:
+  mongodb_data:
+    driver: local
 
 networks:
   campus-network:
     driver: bridge
-
-
 
