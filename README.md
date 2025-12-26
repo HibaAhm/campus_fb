@@ -7,8 +7,8 @@ A full-stack social media platform for campus communities built with React (Vite
 ```
 campus_social_media/
 ├── backend/          # Express.js backend API (TypeScript)
-├── campus_fb/       # React frontend (Vite)
-└── package.json     # Root package.json for running both servers
+├── frontend/         # React frontend (Vite)
+└── package.json      # Root package.json for running both servers
 ```
 
 ## Prerequisites
@@ -37,7 +37,7 @@ npm install
 cd backend && npm install && cd ..
 
 # Frontend dependencies
-cd campus_fb && npm install && cd ..
+cd frontend && npm install && cd ..
 ```
 
 ### 2. Set Up Backend Environment Variables
@@ -110,7 +110,7 @@ If you prefer to use Docker, you can run the entire stack with Docker Compose:
 docker-compose -f docker-compose.dev.yml up
 
 # In another terminal, start frontend locally (or add it to docker-compose.dev.yml)
-cd campus_fb && npm run dev
+cd frontend && npm run dev
 ```
 
 **Production mode (all services):**
@@ -162,7 +162,7 @@ docker-compose up
 - `npm run build` - Compile TypeScript to JavaScript
 - `npm start` - Start backend from compiled JavaScript
 
-### Frontend (`campus_fb/`)
+### Frontend (`frontend/`)
 
 - `npm run dev` - Start Vite dev server
 - `npm run build` - Build for production
@@ -186,7 +186,7 @@ docker-compose up
 
 1. **Port Already in Use**: Vite will automatically use the next available port (3001, 3002, etc.)
 
-2. **Dependencies Missing**: Run `npm install` in the `campus_fb/` directory
+2. **Dependencies Missing**: Run `npm install` in the `frontend/` directory
 
 ### Both servers won't start
 

@@ -6,7 +6,7 @@ feat: add root-level project configuration and Docker setup
 - Add Dockerfiles for backend (production and development)
 - Add root-level .gitignore file
 - Add comprehensive README.md with setup instructions and Docker guide
-- Configure project structure for monorepo setup (backend/ and campus_fb/)
+- Configure project structure for monorepo setup (backend/ and frontend/)
 
 This enables running the full stack with `npm run dev` from root directory
 and provides Docker support for containerized deployment.

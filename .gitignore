@@ -9,6 +9,10 @@ dist/
 build/
 *.tsbuildinfo
 
+# Uploads
+uploads/
+backend/uploads/
+
 # Environment variables
 .env
 .env.local

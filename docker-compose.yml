@@ -39,7 +39,7 @@ services:
 
   frontend:
     build:
-      context: ./campus_fb
+      context: ./frontend
       dockerfile: Dockerfile
     container_name: campus-social-media-frontend
     restart: unless-stopped
